@@ -392,3 +392,43 @@ def find_valid_udids():
 			else:
 				print(f"Couldn't get response for UDID {udid}")
 			time.sleep(utils.get_request_delay())
+
+def cache_entire_get_type(type):
+	print(f"Starting cache for type {type}")
+	page = 0
+	response_texts = []
+	cache_started = str(datetime.now(pytz.utc))
+	retries = 0
+	while True:
+		response_text = utils.save_request('getGJLevels21', {"type": type, "page": page})
+
+		if response_text is False:
+			break
+
+		if not response_text.startswith('1:'):
+			if retries > 5:
+				print(f"Too many retries for type {type}, cache NOT written")
+				return False
+			retries += 1
+			time.sleep(utils.get_request_delay())
+			continue
+
+		response_texts.append(response_text)
+		print(f"Cached page {page} for type {type}")
+		page += 1
+		retries = 0
+		time.sleep(utils.get_request_delay())
+
+	if not response_texts:
+		print(f"No data for type {type}, cache NOT written")
+		return False
+
+	cache_json = {
+		"cache_started": cache_started,
+		"cache_ended": str(datetime.now(pytz.utc)),
+		"response_texts": response_texts
+	}
+
+	with open(f"{utils.get_data_path()}/cached_type_{type}.json", "w") as output_file:
+		json.dump(cache_json, output_file)
+	return True

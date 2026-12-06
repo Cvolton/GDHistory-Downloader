@@ -31,6 +31,9 @@ if "--special" in sys.argv:
 	if "new_account_comments" in sys.argv:
 		sys.argv.remove("new_account_comments")
 		special_tasks.find_recent_account_comments()
+	if "cache_entire_get_type" in sys.argv:
+		sys.argv.remove("cache_entire_get_type")
+		special_tasks.cache_entire_get_type(int(sys.argv[1]))
 
 else:
 	for arg in sys.argv[1:]:
