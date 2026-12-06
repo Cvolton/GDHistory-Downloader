@@ -426,6 +426,7 @@ def cache_entire_get_type(type):
 	cache_json = {
 		"cache_started": cache_started,
 		"cache_ended": str(datetime.now(pytz.utc)),
+		"type": type,
 		"response_texts": response_texts
 	}
 
