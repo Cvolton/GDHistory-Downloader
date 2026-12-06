@@ -34,6 +34,9 @@ if "--special" in sys.argv:
 	if "cache_entire_get_type" in sys.argv:
 		sys.argv.remove("cache_entire_get_type")
 		special_tasks.cache_entire_get_type(int(sys.argv[1]))
+	if "cache_dailies" in sys.argv:
+		sys.argv.remove("cache_dailies")
+		special_tasks.cache_dailies()
 
 else:
 	for arg in sys.argv[1:]:

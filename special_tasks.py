@@ -432,3 +432,48 @@ def cache_entire_get_type(type):
 	with open(f"{utils.get_data_path()}/cached_type_{type}.json", "w") as output_file:
 		json.dump(cache_json, output_file)
 	return True
+
+def cache_dailies():
+	import os
+	path = f"{utils.get_data_path()}/content_status.json"
+	def save_file(content_status_data):
+		with open(path, "w") as output_file:
+			json.dump(content_status_data, output_file)
+
+	response_text = utils.save_request('getGJContentStatus', {})
+
+	if response_text is False or response_text is None or response_text.startswith('-1') or response_text.startswith('#'):
+		print("Failed to get dailies")
+		return False
+
+	content_status = response_text.split(',')
+	if len(content_status) < 5:
+		print("Invalid response")
+		return False
+	
+	[daily_id, weekly_id, event_id, gauntlet_version, gauntlet_id] = content_status
+
+	if os.path.exists(path):
+		with open(path, "r") as output_file:
+			content_status_data = json.load(output_file)
+	else:
+		content_status_data = {}
+
+	save_file({
+		"cache_started": str(datetime.now(pytz.utc)),
+		"daily_id": daily_id,
+		"weekly_id": weekly_id,
+		"event_id": event_id,
+		"gauntlet_version": gauntlet_version,
+		"gauntlet_id": gauntlet_id
+	})
+
+	if daily_id != content_status_data.get("daily_id"):
+		print(f"New daily detected: {daily_id}")
+		cache_entire_get_type(32)
+	if weekly_id != content_status_data.get("weekly_id"):
+		print(f"New weekly detected: {weekly_id}")
+		cache_entire_get_type(33)
+	if event_id != content_status_data.get("event_id"):
+		print(f"New event detected: {event_id}")
+		cache_entire_get_type(34)
